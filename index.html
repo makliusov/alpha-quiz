@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Проект Альфа — Анкета</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+    background: #ffffff;
+    color: #000000;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .header {
+    padding: 32px 24px 0;
+    border-bottom: 2px solid #000;
+    padding-bottom: 20px;
+  }
+
+  .brand {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: #000;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 2px;
+    background: #e0e0e0;
+    margin-top: 16px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: #000;
+    transition: width 0.4s ease;
+  }
+
+  .progress-label {
+    font-size: 11px;
+    color: #888;
+    margin-top: 8px;
+    letter-spacing: 0.05em;
+  }
+
+  .screen {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    padding: 32px 24px;
+  }
+
+  .screen.active {
+    display: flex;
+  }
+
+  .question {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 32px;
+    letter-spacing: -0.02em;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+  }
+
+  .option {
+    border: 1.5px solid #000;
+    padding: 16px 18px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 500;
+    background: #fff;
+    text-align: left;
+    transition: background 0.15s, color 0.15s;
+    line-height: 1.4;
+  }
+
+  .option:active, .option.selected {
+    background: #000;
+    color: #fff;
+  }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid #e0e0e0;
+  }
+
+  .btn {
+    border: 1.5px solid #000;
+    padding: 12px 28px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    background: #fff;
+    color: #000;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .btn-primary {
+    background: #000;
+    color: #fff;
+  }
+
+  .btn:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  /* Стартовый экран */
+  #start {
+    justify-content: center;
+    text-align: center;
+    padding: 48px 24px;
+  }
+
+  #start .logo {
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 48px;
+    border-bottom: 2px solid #000;
+    padding-bottom: 20px;
+  }
+
+  #start h1 {
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin-bottom: 16px;
+  }
+
+  #start p {
+    font-size: 15px;
+    color: #555;
+    line-height: 1.6;
+    margin-bottom: 48px;
+  }
+
+  #start .start-btn {
+    border: 2px solid #000;
+    padding: 16px 48px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    background: #000;
+    color: #fff;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    width: 100%;
+  }
+
+  /* Результат */
+  #result {
+    justify-content: center;
+    text-align: center;
+  }
+
+  #result .profile-label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 12px;
+  }
+
+  #result .profile-name {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 24px;
+    border-bottom: 3px solid #000;
+    padding-bottom: 24px;
+  }
+
+  #result .profile-desc {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #333;
+    margin-bottom: 32px;
+  }
+
+  #result .recommendation {
+    border: 1.5px solid #000;
+    padding: 20px;
+    text-align: left;
+    margin-bottom: 32px;
+  }
+
+  #result .recommendation h3 {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  #result .recommendation p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #333;
+  }
+
+  #result .done-btn {
+    border: 2px solid #000;
+    padding: 16px 48px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    background: #000;
+    color: #fff;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    width: 100%;
+  }
+</style>
+</head>
+<body>
+
+<!-- Старт -->
+<div id="start" class="screen active">
+  <div class="logo">Проект Альфа</div>
+  <h1>Найдём вашу стратегию</h1>
+  <p>8 вопросов — 2 минуты. Поможем подобрать сигналы именно под вас.</p>
+  <button class="start-btn" onclick="startQuiz()">Начать →</button>
+</div>
+
+<!-- Шапка с прогрессом -->
+<div id="quiz-header" class="header" style="display:none;">
+  <div class="brand">Проект Альфа</div>
+  <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+  <div class="progress-label" id="progress-label">Вопрос 1 из 8</div>
+</div>
+
+<!-- Вопросы -->
+<div id="questions-container"></div>
+
+<!-- Результат -->
+<div id="result" class="screen">
+  <div class="profile-label">Ваш профиль</div>
+  <div class="profile-name" id="profile-name"></div>
+  <div class="profile-desc" id="profile-desc"></div>
+  <div class="recommendation">
+    <h3>Рекомендация</h3>
+    <p id="profile-rec"></p>
+  </div>
+  <button class="done-btn" onclick="closeApp()">Готово</button>
+</div>
+
+<script>
+  const tg = window.Telegram?.WebApp;
+  if (tg) tg.expand();
+
+  const questions = [
+    {
+      q: "У вас есть $1000 свободных денег. Что для вас важнее?",
+      options: ["Сохранить — минимальный риск", "Умеренный рост — риск приемлем", "Максимальный доход — готов рискнуть"]
+    },
+    {
+      q: "Сделка ушла в минус −15%. Ваши действия?",
+      options: ["Закрою сразу — не могу смотреть на минус", "Подожду — может отрастёт", "Докуплю ещё — усреднюсь", "Не знаю что делать"]
+    },
+    {
+      q: "Сигнал пришёл в 3 ночи. Что сделаете?",
+      options: ["Войду сразу — каждая минута важна", "Подожду утра", "Готов ждать день-два"]
+    },
+    {
+      q: "Сколько готовы вложить в торговлю?",
+      options: ["До $500", "$500 — $2000", "$2000 — $10 000", "Более $10 000"]
+    },
+    {
+      q: "Какую доходность ожидаете в месяц?",
+      options: ["5–10% — стабильно", "20–50% — готов рискнуть", "×2–×5 — всё или ничего"]
+    },
+    {
+      q: "Как часто готовы следить за сигналами?",
+      options: ["Раз в день", "3–4 раза в день", "Готов следить постоянно"]
+    },
+    {
+      q: "Есть опыт с фьючерсами и плечом?",
+      options: ["Никогда не слышал", "Слышал, но не торговал", "Пробовал — потерял", "Торгую активно"]
+    },
+    {
+      q: "Что важнее от нашего сервиса?",
+      options: ["Просто получить сигнал и нажать кнопку", "Понимать почему именно этот сигнал", "Хочу научиться торговать сам"]
+    }
+  ];
+
+  const profiles = {
+    A: {
+      name: "Осторожный инвестор",
+      desc: "Вы цените стабильность и защиту капитала. Это разумный подход — особенно в начале пути.",
+      rec: "Спот торговля без плеча. Простые сигналы с чётким объяснением каждого входа. Цель — стабильный рост 5–15% в месяц."
+    },
+    B: {
+      name: "Умеренный трейдер",
+      desc: "Вы готовы к риску ради роста, но не теряете голову. Отличный баланс для стабильного результата.",
+      rec: "Фьючерсы с плечом ×2–×5. Свинг сигналы на 3–7 дней. Цель — 20–40% в месяц при контролируемом риске."
+    },
+    C: {
+      name: "Агрессивный трейдер",
+      desc: "Вы нацелены на максимальный результат и принимаете высокий риск. Главное — железная дисциплина.",
+      rec: "Фьючерсы до ×10. Полная система с точным входом, стопом и тейком. Цель — 50%+ в месяц."
+    }
+  };
+
+  let current = 0;
+  let answers = [];
+  let selected = null;
+
+  function startQuiz() {
+    document.getElementById('start').classList.remove('active');
+    document.getElementById('quiz-header').style.display = 'block';
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    selected = null;
+    const container = document.getElementById('questions-container');
+    container.innerHTML = '';
+
+    const q = questions[current];
+    const screen = document.createElement('div');
+    screen.className = 'screen active';
+    screen.innerHTML = `
+      <div class="question">${q.q}</div>
+      <div class="options">
+        ${q.options.map((o, i) => `<button class="option" onclick="selectOption(this, ${i})">${o}</button>`).join('')}
+      </div>
+      <div class="nav">
+        <button class="btn" onclick="prevQuestion()" ${current === 0 ? 'disabled' : ''}>← Назад</button>
+        <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()" disabled>Далее →</button>
+      </div>
+    `;
+    container.appendChild(screen);
+    updateProgress();
+  }
+
+  function selectOption(el, idx) {
+    document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    selected = idx;
+    document.getElementById('next-btn').disabled = false;
+  }
+
+  function nextQuestion() {
+    if (selected === null) return;
+    answers[current] = selected;
+    if (current < questions.length - 1) {
+      current++;
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }
+
+  function prevQuestion() {
+    if (current > 0) {
+      current--;
+      renderQuestion();
+    }
+  }
+
+  function updateProgress() {
+    const pct = ((current) / questions.length) * 100;
+    document.getElementById('progress').style.width = pct + '%';
+    document.getElementById('progress-label').textContent = `Вопрос ${current + 1} из ${questions.length}`;
+  }
+
+  function showResult() {
+    document.getElementById('quiz-header').style.display = 'none';
+    document.getElementById('questions-container').innerHTML = '';
+
+    // Определяем профиль
+    let score = 0;
+    score += answers[0] || 0;
+    score += answers[1] === 2 ? 2 : answers[1] === 1 ? 1 : 0;
+    score += answers[4] || 0;
+    score += answers[6] === 3 ? 2 : answers[6] >= 1 ? 1 : 0;
+
+    let profile;
+    if (score <= 2) profile = profiles.A;
+    else if (score <= 5) profile = profiles.B;
+    else profile = profiles.C;
+
+    document.getElementById('profile-name').textContent = profile.name;
+    document.getElementById('profile-desc').textContent = profile.desc;
+    document.getElementById('profile-rec').textContent = profile.rec;
+    document.getElementById('result').classList.add('active');
+
+    // Отправляем результат в Telegram
+    if (tg) {
+      tg.sendData(JSON.stringify({
+        profile: profile.name,
+        answers: answers
+      }));
+    }
+  }
+
+  function closeApp() {
+    if (tg) tg.close();
+  }
+</script>
+</body>
+</html>
